@@ -72,7 +72,7 @@ The platform is built in layers, and each layer is a complete working system by 
 3. A contract layer. Thing Types declare a subject prefix, and their operations declare a capability and a suffix, so another team can work out a device's subjects from the records themselves.
 4. Everything that consumes the bus: rule-router, the agent, a stream processor, Telegraf into whatever TSDB you like.
 
-Each depth keeps the records from the one before, so adding the next one rewrites nothing. The inventory row you create on day one is the same row that later gains identities, contracts and consumers. Most deployments settle at 2 or 3, and the ones that go further get there a layer at a time.
+Each depth keeps the records from the one before, so adding the next one rewrites nothing. The inventory row you create on day one is the same row that later gains identities, contracts and consumers.
 
 This is for you if you run equipment across more than one site or more than one customer, you want the inventory and the credentials to be the same thing, and you'd rather own the box that holds them. If you have a handful of devices in one building, it's more machinery than your problem needs. And if what you want on day one is a device shadow, OTA campaign management and a certified module ecosystem, a hyperscaler has those and we don't.
 
@@ -102,7 +102,7 @@ Both of those products answer the question of running these things well. Ours is
 
 ### The trade-offs we're making
 
-This isn't fewer moving parts. At full depth you're running a control plane, a broker, an overlay network, an agent per site, a rule engine, a stream processor and a TSDB. Most deployments run a fraction of that, and the first three get you through depth 2. The honest claim is narrower: where the tenant boundary lives, and how easily you can walk away. Your data is in SQLite, your messages are on NATS, your history is in a time series database you picked. To leave, keep what you want and stop running the control plane.
+This isn't fewer moving parts. At full depth you're running a control plane, a broker, an overlay network, an agent per site, a rule engine, a stream processor and a TSDB. You don't need all of that to start, and the first three get you through depth 2. The honest claim is narrower: where the tenant boundary lives, and how easily you can walk away. Your data is in SQLite, your messages are on NATS, your history is in a time series database you picked. To leave, keep what you want and stop running the control plane.
 
 The control plane also holds keys, and we expect grief for it. It has the NATS operator key and every organization's Nebula CA private key, because the thing that mints identities has to hold the key that signs them. Those minting keys can be encrypted at rest with `nats.encryption_key` and `nebula.encryption_key`, both of which default to empty for simplicity's sake, so set them before you create real data. What they cover is the material that mints identities, not the credentials already issued: a `.creds` file holds the user seed, and a Nebula host config holds its key inline, because that's where Nebula needs it. Either way, a control plane backup is as sensitive as the live database. Moving the signing operations behind a KMS is a longer-term idea and not something we've done yet. If you want the keys on a machine you own in the meantime, that's the self-hosted install, and it's the free one.
 
